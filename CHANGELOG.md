@@ -3,6 +3,21 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.0] - 2026-12-19
+
+Full notes: [`releases/v1.0.0.md`](releases/v1.0.0.md)
+
+### Added
+- **Dynamic Self-Correction via Anomaly Indexing (`/anomaly`)**: flagship metacognitive self-assessment engine persisted in an **8th cryptographic hash-chained ledger** (`anomaly_chain.jsonl`, verified as `ANOMALY_CHAIN_OK` / `ANOMALY_CHAIN_TAMPERED` in `SEALED_BOOT_OK` and Sentinel-protected from file tools).
+- **Uncertainty Weight Coefficient (`omega_u`)**: extends every `BridgeHypothesis` with `omega_u` (`[0.0, 1.0]`) and an explainable `evidence_gap`, automatically indexing hypotheses with `omega_u >= 0.35` as `EPISTEMIC_GAP` anomalies and dropping `omega_u` toward `0.000` on verified `>= 0.80` outcomes.
+- **Proactive Constraint Suggestion (`PROACTIVE_PRECHECK_QUEUED`)**: detects cross-boundary hypotheses linking `emotion` or `peer` concepts to physical/CAD actuation or ethical boundaries and queues mandatory pre-checks against `C_physical` and `C_ethical` as `BOUNDARY_PRECHECK` anomalies even before a hard conflict occurs.
+- **Contextual Decay Modeling (90-Day Window)**: computes deterministic decay factors (`[0.25, 1.00]`) across Memory Palace and Dream-State nodes (`/anomaly decay [window_days]`), weights `/bridge scan` links by contextual freshness, and reinforces nodes on active scans.
+- **Structural Source Divergence & Visual Cockpit (`/ui`) 8-Chain Upgrade**: detects cross-engine polarity and sovereignty divergences (`/anomaly divergence`), adds read-only `GET /api/anomaly` (`405 UI_READ_ONLY` on mutations), upgrades the integrity header to **8 Sealed Chains**, and adds an **Anomaly Index & Source Divergence** panel featuring an inline SVG Source Divergence diagram, `omega_u` bars, and decay telemetry.
+- **Agentic LLM Tools**: `anomaly_scan`, `inspect_divergence`, and `resolve_anomaly`.
+
+### Verification
+- 142 / 142 symmetric automated tests passed (71 Linux + 71 Windows), including 24 new v1.0.0 Anomaly Index tests and the full 118-test regression suite with 0 regressions.
+
 ## [0.9.9] - 2026-12-19
 
 Full notes: [`releases/v0.9.9.md`](releases/v0.9.9.md)
