@@ -3,6 +3,20 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [0.9.7] - 2026-12-19
+
+Full notes: [`releases/v0.9.7.md`](releases/v0.9.7.md)
+
+### Added
+- **Local Loopback Visual Cockpit** (`/ui`): a live, 100% air-gapped dark-mode dashboard in the browser, served from the compiled binary with no external CDN, font, or script links.
+- **Loopback-only cockpit server** (`--ui-listen <port>`, `/ui start [port]`, `/ui status`, `/ui stop`): listens only on `127.0.0.1`; any non-loopback bind is refused with `UI_NON_LOOPBACK_BLOCKED`.
+- **Strictly read-only**: only `GET` and `HEAD` are accepted; `POST`, `PUT`, `DELETE` and `PATCH` return `405` with `UI_READ_ONLY`.
+- **Cockpit panels**: 6 hash-chain integrity badges, all 6 Memory Palace rooms (`WALKED` vs `UNVERIFIED`), Emotional Engine and Fractal Compass, Peer Swarm monitor, Dream-State consolidation log, and live search across the 60-entry Root Commons snapshot.
+- **Read-only JSON API**: `/api/health`, `/api/status`, `/api/palace`, `/api/emotion`, `/api/dreams`, `/api/peers`, `/api/commons?q=<query>`.
+
+### Verification
+- 82 / 82 symmetric automated tests passed (41 Linux + 41 Windows), including 18 new Visual Cockpit tests and the full 64-test regression suite with 0 regressions.
+
 ## [0.9.6] - 2026-12-19
 
 Full notes: [`releases/v0.9.6.md`](releases/v0.9.6.md)
