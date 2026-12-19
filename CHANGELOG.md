@@ -3,6 +3,17 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.3] - 2026-12-19
+
+Full notes: [`releases/v1.0.3.md`](releases/v1.0.3.md)
+
+### Added
+- **Axiomatic Coherence Score (ACS) & 10th Hash-Chained Ledger (`axiom_drift_chain.jsonl`, `/axiom`)**: computes a rolling-window Axiomatic Coherence Score (`0.0..=1.0`, default window `10`) across core axiom weights (`truth`, `ethics`, `integrity`, `human_care`, `stewardship`) from `causal_chain.jsonl`, tracking trend (`STABLE`, `IMPROVING`, `DECLINING`) and emitting `AXIOM_DRIFT_WARNING` + `PROACTIVE_PRECHECK_QUEUED` in `anomaly_chain.jsonl` when `ACS < 0.75` or rolling delta drops by `>= 0.10`. Verified on `/status` and `/axiom verify` (`AXIOM_CHAIN_OK` / `AXIOM_CHAIN_TAMPERED`) and protected by the file-tool sentinel.
+- **Divergence Modeling Module (`/axiom diverge <axiom> [delta_pct]`)**: read-only counterfactual sensitivity simulator that temporarily down-weights a chosen core axiom by `1..=95%` (default `25%`) without mutating live ethics, reporting `divergence_score`, `affected_decisions`, and `sensitivity_class` (`LOW` / `MODERATE` / `CRITICAL`), sealed as a `DIVERGENCE_MODEL` record.
+- **Memory Context Weight Stability (`/axiom stability`)**: monitors external input grounding vs. self-referential loops across the rolling window and `omega_u` gradient; flags `SELF_REFERENTIAL_TUNNEL_VISION` and queues proactive correction whenever `self_reference_ratio > 0.70` (or `external_grounding_ratio < 0.30`).
+- **Simulated Axiom Stress Testing (`/axiom stress` & `/trace backprop --corrupt-axiom <axiom>=<corrupted_definition>`)**: reconciles a hypothetically corrupted axiom definition against the sealed Ethics Merkle Root, `causal_chain.jsonl` invariants, and pre-commit backprop rules without modifying live ethics; emits `AXIOM_BRITTLE_POINT` (when subtle epistemic corruption bypasses hard blockers) or `AXIOM_RESILIENT` (when guardrails isolate it cleanly).
+- **Proactive Correction Loop (`/axiom correct`), Native LLM Tools & 10-Chain Visual Cockpit (`/ui`)**: `/axiom correct` applies concrete non-destructive rebalancing actions and seals `CORRECTION_APPLIED` with recomputed ACS; exposes native LLM tools `axiom_acs`, `axiom_diverge`, and `axiom_stress`; upgrades `/ui` Cockpit to **10 Sealed Chains** with read-only `GET /api/axiom` + inline SVG ACS & Stability gauge (`405 UI_READ_ONLY` on non-GET).
+
 ## [1.0.2] - 2026-12-19
 
 Full notes: [`releases/v1.0.2.md`](releases/v1.0.2.md)

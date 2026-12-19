@@ -30,7 +30,7 @@ what a VeritasScript CI accepts as commons knowledge.
 | Path | What it is |
 | --- | --- |
 | `CHANGELOG.md` | Summary of all releases. |
-| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.1.md`; history back to `releases/v0.9.5.md`). |
+| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.3.md`; history back to `releases/v0.9.5.md`). |
 | `.github/ISSUE_TEMPLATE/` | Structured forms for bug reports, upgrade requests and dataset submissions. |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Checklist for dataset and documentation pull requests. |
 | `submissions/` | Intake folder for candidate dataset files (`.jsonl`). See `submissions/README.md`. |
