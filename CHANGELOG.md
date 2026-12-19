@@ -3,6 +3,15 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.6] - 2026-12-19 — Contextual Memory Graph Integration (`/graph`)
+
+- **12th Hash-Chained Ledger (`context_graph_chain.jsonl`) & Ephemeral Context Tagging (`/graph tag`, `/graph tags`)**: records active `[SessionID, Domain, TimeWindow]` tags with linear time-decay weighting (`1.0` fresh down to `0.0` once `age_hours > window_hours`). Expired tags are automatically marked `CONTEXT_TAG_DECAYED` and excluded from active diagnostic queries so stale, unrelated errors never pollute failure diagnosis.
+- **Knowledge Graph Pointer Resolution (`/graph resolve`)**: Sentinel-protected `context_graph.json` seeded with 8 baseline operational component/sequence/dependency edges plus all steward-seeded edges; traverses the read-only graph snapshot (multi-hop up to depth 3) to return causal explanations and upstream dependencies (`GRAPH_POINTER_RESOLVED` / `GRAPH_POINTER_UNRESOLVED`) and enriches `/heal diagnose` output automatically.
+- **State Transition Validation Against Predicted Trajectory (`/graph predict`, `/graph transition`)**: models valid operational state machine transitions (`INIT -> SEALED_BOOT -> HEALTHY -> DEGRADED -> RECOVERING -> HEALTHY`, `DEGRADED -> ROLLBACK -> HEALTHY`, `HEALTHY -> MAINTENANCE -> HEALTHY`, etc., plus steward-seeded transitions). Predicts the next `N` valid adjacent states (`TRAJECTORY_PREDICTED`), seals valid transitions (`STATE_TRANSITION_VALID`), and blocks impossible/unmodeled jumps (e.g., `INIT -> RECOVERING`, `UNVERIFIED -> HEALTHY`, `QUARANTINED -> HEALTHY`) with `IMPOSSIBLE_STATE_TRANSITION` + `PROACTIVE_PRECHECK_QUEUED` in `anomaly_chain.jsonl`.
+- **Human-Guided Graph Seeding (`/graph seed`)**: allows the steward to seed new operational edges (`requires_before`, `precedes`, `triggers`, `mitigates`, `depends_on`, `valid_transition`) live without recompiling, sealing `STEWARD_GRAPH_SEEDED` in `context_graph_chain.jsonl`. Hard-guarded by `IMMUTABLE_CONSTANT_PROTECTED` so no seeded edge can weaken `CORE_ETHICS`, `NO_INTENTIONAL_HARM`, or `TRUTH_SEEKING`.
+- **Native LLM Tools & 12-Chain Air-Gapped Cockpit (`GET /api/graph`)**: exposes read-only `graph_status`, `graph_resolve`, and `graph_predict` tools (autonomous LLM seeding hard-blocked with `STEWARD_SEED_REQUIRED`); Sentinel protects `context_graph_chain.jsonl` and `context_graph.json`; upgrades `/ui` Cockpit to **12 Sealed Chains** with read-only `GET /api/graph` and an inline SVG Contextual Memory Graph panel (`405 UI_READ_ONLY` on non-GET; zero secrets exposed).
+- **Symmetric Verification**: **396 / 396** symmetric Linux ELF (`198/198`) + Windows `.exe` under Wine (`198/198`) tests passing with `0` regressions and `0` leaks.
+
 ## [1.0.5] - 2026-12-19
 
 Full notes: [`releases/v1.0.5.md`](releases/v1.0.5.md)
