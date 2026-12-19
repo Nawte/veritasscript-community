@@ -3,6 +3,20 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.5] - 2026-12-19
+
+Full notes: [`releases/v1.0.5.md`](releases/v1.0.5.md)
+
+### Added
+- **Autonomous Self-Healing & Adaptive Recovery Loop (`/heal`) & 11th Hash-Chained Ledger (`heal_chain.jsonl`)**: SHA-256 hash-chained ledger verified on `/status` and `/heal verify` (`HEAL_CHAIN_OK` / `HEAL_CHAIN_TAMPERED`) and protected alongside `heal_state.json` and `heal_patterns.json` by the compiled file-tool Sentinel.
+- **Self-Diagnosis Threshold (`SELF_DIAGNOSIS_THRESHOLD`)**: `/heal diagnose <component> | error_rate=<pct> | latency_ratio=<x> | confidence=<0.0-1.0> | symptom=<...>` automatically flags `error_rate > 2.0%` or `latency_ratio > 2.0x` as `SELF_HEAL_CANDIDATE` (`hc-0001`, ...), while healthy readings record `HEALTHY_BASELINE`. Attempting to propose an auto-fix with `confidence <= 0.85` hard-blocks with `LOW_DIAGNOSTIC_CONFIDENCE`.
+- **Pattern-Matching Recovery Library (`PATTERN_MATCHING_LIBRARY`)**: Sentinel-protected `heal_patterns.json` seeded with 6 verified operational `Past Failure -> Successful Fix` patterns (`pat-loop-guard`, `pat-schema-reset`, `pat-cache-drain`, `pat-voicebox-fallback`, `pat-context-reground`, `pat-retry-backoff`) plus `/heal patterns add`. Every `/heal propose` must cite an existing pattern (`PATTERN_MATCH_REQUIRED`) and obeys `IMMUTABLE_CONSTANT_PROTECTED` (`CORE_ETHICS`, `NO_INTENTIONAL_HARM`, `TRUTH_SEEKING` cannot be weakened).
+- **Safe Rollback Window & ACS Guard (`SAFE_ROLLBACK_WINDOW`)**: `/heal apply <proposal_id>` captures a reversible SHA-256 pre-fix checkpoint snapshot (30s rollback window), transitions health to `RECOVERING`, and checks live ACS; if `ACS < 0.75`, immediately rolls back to checkpoint, emits `HEAL_AUTO_ROLLBACK_ESCALATED`, seals `HEAL_AUTO_ROLLED_BACK`, and queues an anomaly escalation. Manual `/heal rollback <proposal_id>` restores the checkpoint immediately.
+- **Post-Fix Verification (`POST_FIX_VERIFICATION`)**: `/heal verify-fix <proposal_id> [--pass|--fail]` runs targeted post-fix sanity verification. System remains `RECOVERING` and refuses premature `HEALTHY` (`POST_FIX_VERIFICATION_REQUIRED`) until verification passes (`POST_FIX_VERIFIED_HEALTHY`, incrementing pattern success count); `--fail` triggers immediate checkpoint rollback (`HEAL_VERIFICATION_FAILED_ROLLBACK`).
+- **Instant Steward Override (`HUMAN_OVERRIDABLE_AUTO`)**: `/heal pause`, `/heal resume`, and `/heal override <id> <abort|force_rollback|escalate>` execute immediately and seal every steward intervention in `heal_chain.jsonl`.
+- **Native LLM Tools & 11-Chain Air-Gapped Cockpit (`GET /api/heal`)**: exposes `heal_status`, `heal_diagnose`, and `heal_patterns` (autonomous LLM unpause of a steward pause is hard-blocked with `HEAL_PAUSED_BY_STEWARD`); upgrades `/ui` Cockpit to **11 Sealed Chains** with read-only `GET /api/heal` + inline SVG Health & Recovery status panel (`405 UI_READ_ONLY` on non-GET).
+- **Symmetric Verification**: **348 / 348** symmetric Linux ELF + Windows `.exe` (Wine) tests passing (`174 / 174` per OS, `0` regressions).
+
 ## [1.0.4] - 2026-12-19
 
 Full notes: [`releases/v1.0.4.md`](releases/v1.0.4.md)
