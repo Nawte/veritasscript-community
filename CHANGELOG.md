@@ -3,6 +3,21 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.1] - 2026-12-19
+
+Full notes: [`releases/v1.0.1.md`](releases/v1.0.1.md)
+
+### Added
+- **Hot-Swappable Model Profiles (`/voice`) with `voice_box` & `stacked_continuity` Roles**: cleanly separates local thin-vocalizer models (`voice_box`) from frontier API models whose built-in reasoning stacks on top of VeritasScript's raw walked continuity (`stacked_continuity`). Stored in Sentinel-protected `voice_profiles.json` using env-var names only (zero raw API keys on disk).
+- **SHA-256-Sealed Continuity Packet (`IdentityAnchorPacket`)**: generated on every `/voice use`, carrying `ethics_merkle_root`, persistent `omega_u` (never reset on switch), persona, Dream-State mode, and recent critical Mind decisions. Automatically injected into the LLM system prompt; corruption triggers `VOICEBOX_DRIFT_DETECTED` and logs to `anomaly_chain.jsonl`.
+- **Semantic Resonance & Drift Checker (`/voice drift` + post-turn hook)**: deterministic `tone_consistency`, `logic_continuity`, and `drift_score` scoring; `drift_score > 0.35` flags `VOICEBOX_DRIFT_WARNING` and queues `PROACTIVE_PRECHECK_QUEUED` in `anomaly_chain.jsonl`.
+- **Dream-State Capability Handoff (`CAPABILITY_GAP_ALERT`)**: detects missing capability layers (e.g., `creative_dream`) during mid-session profile switches and records actionable alerts.
+- **Zero-Leak Ground-Truth Probe & Auto-Quarantine (`/voice verify` / `/voice unquarantine`)**: probes persona, ethics, and walked ground truth; >2 consecutive failures auto-quarantine (`VOICEBOX_QUARANTINED`) and hard-block `/voice use` (`VOICEBOX_QUARANTINED_BLOCKED`).
+- **LLM Tools & Air-Gapped `/ui` Upgrade (`GET /api/voicebox`)**: wired `voice_status`, `voice_packet`, and `voice_check_drift` tools plus a read-only **Voice-Box & Stacked Continuity** panel in `/ui` (`405 UI_READ_ONLY`, zero secrets exposed).
+
+### Verified
+- **164 / 164 symmetric automated tests passing** (82 Linux ELF + 82 Windows x86_64 `.exe` under Wine, 0 regressions).
+
 ## [1.0.0] - 2026-12-19
 
 Full notes: [`releases/v1.0.0.md`](releases/v1.0.0.md)
