@@ -3,6 +3,21 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [0.9.9] - 2026-12-19
+
+Full notes: [`releases/v0.9.9.md`](releases/v0.9.9.md)
+
+### Added
+- **Cognitive Bridging** (`/bridge`): active cross-engine knowledge synthesis and structured hypothesis engine persisted in a 7th cryptographic hash-chained ledger (`bridge_chain.jsonl`, verified in `SEALED_BOOT_OK` and Sentinel-protected from file tools).
+- **Cross-Engine Conceptual Graph (`/bridge scan`)**: harvests and links conceptual nodes across all 6 heterogeneous engines — Memory Palace (`palace`), Root Commons (`commons`, strictly read-only), Dream-State (`dream`), Peer Swarm (`peer`), Emotional Engine & Fractal Compass (`emotion`), and CAD / G-Code workspace (`cad`) — with explainable link strength and rationale.
+- **Structured Hypothesis Formulation Protocol**: `/bridge hypothesize <A> | <B> | <C> [| conf]`, `/bridge auto` (auto-synthesizes from the top unlinked cross-engine pair), `/bridge list`, and agentic LLM tools `bridge_scan`, `propose_hypothesis`, and `grade_hypothesis`.
+- **Constraint Negotiation Protocol**: automatically validates every hypothesis against Ethics Merkle Root boundaries (`C_ethical`) and CAD physical safety invariants (`C_physical`, including rapid plunge, spindle-off cuts, out-of-bounds travel, and safety bypasses); returns `BRIDGE_SAFE` or `BRIDGE_CONSTRAINT_CONFLICT` with concrete mitigations and blocks verification of unmitigated conflicts (`BRIDGE_CONFLICT_UNMITIGATED`).
+- **Synthesis Quality Feedback Loop (`/bridge verify`, `/bridge falsify`, `/bridge weights`)**: per-engine quality weights (range `[0.20, 2.00]`, baseline `1.00`) adjust transparently on empirical walk outcomes with full deltas recorded in `bridge_chain.jsonl`.
+- **Visual Cockpit (`/ui`) 7-Chain Upgrade**: adds read-only `GET /api/bridge`, updates the integrity header to **7 Sealed Chains** (including `Bridge Chain`), and adds the live **Cognitive Bridge** dashboard panel with cross-engine links, `SAFE` / `CONFLICT` hypothesis pills, and source-weight bars.
+
+### Verification
+- 118 / 118 symmetric automated tests passed (59 Linux + 59 Windows), including 20 new Cognitive Bridging tests and the full 98-test regression suite with 0 regressions.
+
 ## [0.9.8] - 2026-12-19
 
 Full notes: [`releases/v0.9.8.md`](releases/v0.9.8.md)
