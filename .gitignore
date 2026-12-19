@@ -1,0 +1,25 @@
+# Never commit private keys, licenses, databases or environment secrets
+*.key
+*.pem
+*.lic
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.p12
+*.pfx
+*.ppk
+.env
+.env.*
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

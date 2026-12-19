@@ -1,0 +1,123 @@
+# VeritasScript Community, Releases & Dataset Intake
+
+This is the public hub for **VeritasScript**, a sealed, local-first Continual
+Intelligence (CI) command-line appliance. Here you can:
+
+- read **release notes** for every VeritasScript version,
+- report **bugs and fixes**,
+- request **upgrades and new features**,
+- submit **candidate datasets** for the Root Common Knowledge DB.
+
+Every dataset submission is screened automatically by the **Zero-PII +
+Sovereignty + Schema Gate** before a maintainer ever reviews it.
+
+## Two repositories, cleanly separated
+
+| Repository | Purpose | Who can write |
+| --- | --- | --- |
+| `veritasscript-commons` | Read-only **Root Common Knowledge DB**: the Ed25519-signed `commons_snapshot.json` (60 verified entries), the public key, a standalone verifier, and a sample custody pack. | Owner only. Nobody else can change it. |
+| `veritasscript-community` (this repo) | **Releases, bug reports, upgrade requests, and dataset intake.** Anyone can open issues and propose submissions. | Anyone may propose; only maintainers merge. |
+
+Nothing submitted here changes the commons directly. Accepted candidates are
+promoted **offline** by the maintainer into the private Root Common Knowledge
+DB, which re-runs its own Zero-PII and sovereignty gates, and a new snapshot is
+signed offline with the publisher key. Because VeritasScript only loads
+snapshots signed by that key, a submission in this repository can never alter
+what a VeritasScript CI accepts as commons knowledge.
+
+## What's in this repository
+
+| Path | What it is |
+| --- | --- |
+| `CHANGELOG.md` | Summary of all releases. |
+| `releases/` | Full release notes per version (start with `releases/v0.9.5.md`). |
+| `.github/ISSUE_TEMPLATE/` | Structured forms for bug reports, upgrade requests and dataset submissions. |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Checklist for dataset and documentation pull requests. |
+| `submissions/` | Intake folder for candidate dataset files (`.jsonl`). See `submissions/README.md`. |
+| `scripts/screen_submission.py` | The automated intake screener (Python standard library only). |
+| `.github/workflows/intake_gate.yml` | Runs the screener on every push and pull request. |
+| `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to contribute, how to report security problems, and licensing. |
+
+## Verify a VeritasScript release
+
+Every VeritasScript release binary carries a signed manifest and a compiled-in
+Ethics Merkle Root. To check an installation, run the binary with
+`--verify-only`:
+
+```bash
+# Linux
+./veritas_cli --verify-only
+
+# Windows (PowerShell or Command Prompt)
+veritas_cli.exe --verify-only
+```
+
+A clean install prints `SEALED_BOOT_OK` followed by its version, binary
+SHA-256 and Ethics Merkle Root, for example for v0.9.5 (Linux):
+
+```
+SEALED_BOOT_OK
+  version:            0.9.5
+  target:             linux-elf
+  binary_sha256:      62880a9e1f1a4736baef779af5a6e2453c26e200e8aa9c28a84484e46b29a2da
+  ethics_merkle_root: be25ffaf3c0d9c3aba52efa4259c2fd15d73d444d96de76bee29de0d70539562
+```
+
+Compare the printed `binary_sha256` with the hash published in the matching
+release notes. If the binary or its manifest was modified, the sealed boot
+refuses to start and reports `HALT_TAMPER`. You can also compare hashes
+directly:
+
+```bash
+sha256sum veritas_cli            # Linux
+```
+
+```powershell
+Get-FileHash .\veritas_cli.exe -Algorithm SHA256   # Windows
+```
+
+The published hashes for each version are listed in `releases/`.
+
+## Report a bug or request an upgrade
+
+1. Open **Issues** and choose **Bug report** or **Upgrade request**.
+2. For bugs, include your OS, VeritasScript version, and the output of
+   `--verify-only`. Remove any personal information, license files or keys
+   from pasted output.
+3. For upgrades, describe the problem, the behavior you would like, and which
+   tier it affects (Free Local, Root Commons, or Corporate Private).
+
+Maintainers triage issues, and fixes or features that ship are listed in the
+next release notes and in `CHANGELOG.md`.
+
+## Submit a dataset
+
+1. Put your candidate entries in a `.jsonl` file using the schema in
+   `submissions/README.md`:
+   `domain`, `title`, `fact`, `source_type`, `source_ref`, `license`.
+2. Run the screener locally:
+
+   ```bash
+   python3 scripts/screen_submission.py
+   ```
+
+   It must end with `INTAKE_GATE_PASSED`.
+3. Open a pull request that adds your file under `submissions/`, or open a
+   **Dataset submission** issue with a link to the dataset.
+4. The GitHub Actions intake gate runs the same screener on your pull request.
+5. A maintainer reviews submissions that passed. Accepted entries are promoted
+   **offline** into the Root Common Knowledge DB, re-checked by its own gates,
+   and published as a newly signed snapshot in `veritasscript-commons`.
+
+Submissions must contain **no personal information** and must cite a verified
+source type: `authoritative_reference`, `peer_reviewed`, `standards_body`,
+`empirical_walked`, or `mathematical_axiom`. Social media and unverified web
+sources are rejected.
+
+## License
+
+- Scripts, workflows and templates: Apache License 2.0.
+- Documentation, release notes and submissions: CC BY 4.0.
+
+See `LICENSE`. By submitting a dataset you confirm you have the right to
+contribute it under CC BY 4.0 or a compatible open license.

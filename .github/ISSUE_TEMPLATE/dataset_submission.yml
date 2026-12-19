@@ -1,0 +1,82 @@
+name: Dataset submission
+description: Propose a dataset or candidate knowledge entries for the Root Common Knowledge DB.
+title: "[Dataset]: "
+labels: ["dataset"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Candidate entries are screened by the automated Zero-PII + Sovereignty + Schema gate,
+        then reviewed by a maintainer. Accepted entries are promoted **offline** into the
+        Root Common Knowledge DB and published as a newly signed snapshot.
+        See `submissions/README.md` for the `.jsonl` schema. Larger datasets are best
+        submitted as a pull request adding a `.jsonl` file under `submissions/`.
+  - type: input
+    id: dataset_title
+    attributes:
+      label: Dataset title
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      placeholder: "e.g. Physics, Biology, Mathematics, Systems Engineering"
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: License of the dataset
+      description: Only openly licensed or public-domain data can be accepted.
+      options:
+        - Public domain
+        - CC0
+        - CC-BY (attribution)
+        - Open standard
+    validations:
+      required: true
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: Source type
+      options:
+        - authoritative_reference
+        - peer_reviewed
+        - standards_body
+        - empirical_walked
+        - mathematical_axiom
+    validations:
+      required: true
+  - type: input
+    id: source_ref
+    attributes:
+      label: Source reference
+      description: The authoritative source (standard, paper, textbook, official dataset). Social media and unverified web sources are rejected.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link or file path
+      description: A link to the dataset, or the path of the `.jsonl` file you added under `submissions/`.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What the dataset contains and why it belongs in common knowledge.
+    validations:
+      required: true
+  - type: checkboxes
+    id: attest
+    attributes:
+      label: Attestations
+      options:
+        - label: Zero-PII. This dataset contains no personal information (names tied to private individuals, emails, phone numbers, addresses, IDs, credentials).
+          required: true
+        - label: I have the right to contribute this dataset under the license selected above.
+          required: true
+        - label: Every entry cites a verified source of the selected source type.
+          required: true

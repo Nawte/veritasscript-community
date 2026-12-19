@@ -1,0 +1,67 @@
+name: Upgrade request
+description: Suggest a new feature, improvement, or upgrade for VeritasScript.
+title: "[Upgrade]: "
+labels: ["upgrade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest an improvement. Requests that ship are listed in the release notes
+        and in CHANGELOG.md.
+  - type: input
+    id: title
+    attributes:
+      label: Feature / upgrade title
+      placeholder: "e.g. Export Memory Palace to Markdown"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem this solves
+      description: What is hard, missing, or awkward today?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed CLI / tool behavior
+      description: Describe the command, tool, or behavior you would like, with an example if possible.
+      placeholder: |
+        /export palace --room Walked_Facts
+        -> writes a readable Markdown file into the jailed workspace
+    validations:
+      required: true
+  - type: checkboxes
+    id: tiers
+    attributes:
+      label: Tier impact
+      description: Which tiers would this affect?
+      options:
+        - label: Free Local
+        - label: Root Commons
+        - label: Corporate Private
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: ethics
+    attributes:
+      label: Could this affect privacy, safety, ethics, or data leaving the local machine?
+      options:
+        - "No"
+        - "Yes (explain below)"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: ethics_detail
+    attributes:
+      label: Privacy / safety notes
+    validations:
+      required: false

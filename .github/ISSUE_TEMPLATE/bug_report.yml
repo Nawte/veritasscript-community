@@ -1,0 +1,100 @@
+name: Bug report
+description: Report something in VeritasScript that is broken or behaves incorrectly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please do **not** paste license files, private keys,
+        API keys, or personal information. Redact them from any output you include.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (x86_64)
+        - Linux (other)
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: os_details
+    attributes:
+      label: OS version / distribution details
+      placeholder: "e.g. Windows 11 24H2, Ubuntu 24.04"
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: VeritasScript version
+      description: Shown in the startup banner and in the `--verify-only` output.
+      placeholder: "e.g. 0.9.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier / mode
+      options:
+        - Free Local
+        - Root Commons
+        - Corporate Private
+        - Dry-Run Staging Mode
+        - Offline Mock-LLM Demo
+        - Not sure
+    validations:
+      required: false
+  - type: textarea
+    id: verify_only
+    attributes:
+      label: "--verify-only output"
+      description: Run `veritas_cli.exe --verify-only` (Windows) or `./veritas_cli --verify-only` (Linux) and paste the output. Remove any personal paths or names.
+      render: text
+      placeholder: |
+        SEALED_BOOT_OK
+          version:            0.9.5
+          binary_sha256:      ...
+          ethics_merkle_root: ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start VeritasScript with ...
+        2. Type ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include any error or halt code shown (for example HALT_TAMPER).
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Anything else that helps, such as the local model server in use. No personal information.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I removed personal information, license files, and keys from this report.
+          required: true
