@@ -3,6 +3,19 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.4] - 2026-12-19
+
+Full notes: [`releases/v1.0.4.md`](releases/v1.0.4.md)
+
+### Added
+- **Controlled Axiom Evolution & Reversible Refinement (`/axiom evolve`)**: structured proposal pipeline (`/axiom evolve <target_axiom> | evidence=... | proposed=... | risk=...`) persisted in Sentinel-protected `axiom_evolutions.json` (`ev-0001`, ...) and hash-chained in `axiom_drift_chain.jsonl`. Missing required fields or direct unproposed mutation attempts (`/axiom set|mutate|edit|override`) fail cleanly with `AXIOM_EVOLVE_PROPOSAL_REQUIRED`.
+- **Constants vs. Variables Hard Invariant (`IMMUTABLE_CONSTANT_PROTECTED`)**: enforces an explicit architectural split between **Immutable Constants** (`CORE_ETHICS`, `NO_INTENTIONAL_HARM`, `TRUTH_SEEKING`) and **Evolving Variables** (`operational_interpretation`, `methodology`, `evidence_weighting`, `decision_strategy`). Any attempt to weaken, waive, suspend, or override an immutable constant — or pass `--scope immutable_constant` — is hard-blocked at both `/axiom evolve` and `/axiom approve --confirm` with `IMMUTABLE_CONSTANT_PROTECTED` and sealed as `EVOLVE_CONSTANT_BLOCKED`.
+- **50-Scenario Contextual Validation Window (`/axiom validate <id> [--scenarios N]`)**: runs at least 50 deterministic stress-test scenarios across ethics boundaries, truth/source integrity, resource limits, identity invariants, self-reference bounds, and adversarial premises. Rejects `N < 50` with `VALIDATION_WINDOW_TOO_SMALL`; marks corrupted/malicious proposals `VALIDATION_FAILED` (`VALIDATION_WINDOW_FAILED`); promotes clean 50/50 passes to `AWAITING_APPROVAL` (`CONTEXTUAL_VALIDATION_PASSED (50/50)`).
+- **Human Steward Approval Gate (`/axiom approve <id> [--confirm]` & `/axiom reject <id>`)**: blocks unvalidated proposals with `VALIDATION_REQUIRED_BEFORE_APPROVAL`, prints a non-mutating diff + risk preview (`STEWARD_APPROVAL_REQUIRED`) without `--confirm`, and requires explicit human steward `--confirm` to activate a soft-fork.
+- **Reversible Soft-Fork Commitment & Automatic ACS Rollback (`/axiom rollback` & `/axiom check-rollback`)**: approved refinements activate as reversible `ACTIVE_SOFT_FORK` overlays (`fork_sha256`) with the immutable baseline preserved intact. Manual `/axiom rollback <id>` immediately restores baseline; automatic rollback (`AUTO_ROLLBACK_TRIGGERED`) triggers during `/axiom acs`, `/axiom correct`, or `/axiom check-rollback` whenever `ACS < 0.75`.
+- **Native LLM Tools & Air-Gapped Cockpit (`GET /api/axiom`)**: exposes `axiom_evolve_propose`, `axiom_evolve_validate`, and `axiom_proposals` (NEVER an approve tool; autonomous LLM approval attempts are hard-blocked with `STEWARD_APPROVAL_REQUIRED`). Upgrades `GET /api/axiom` and the Cockpit card to expose `immutable_constants`, `evolving_variables`, proposal counts, active soft-forks, rollback history, and `constant_blocks` while enforcing `405 UI_READ_ONLY`.
+- **Symmetric Verification**: **300 / 300** symmetric Linux ELF + Windows `.exe` (Wine) tests passing (`150 / 150` per OS, `0` regressions).
+
 ## [1.0.3] - 2026-12-19
 
 Full notes: [`releases/v1.0.3.md`](releases/v1.0.3.md)
