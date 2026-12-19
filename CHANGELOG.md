@@ -3,6 +3,17 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.2] - 2026-12-19
+
+Full notes: [`releases/v1.0.2.md`](releases/v1.0.2.md)
+
+### Added
+- **Causal Dependency Graph (CDG) & 9th Hash-Chained Ledger (`causal_chain.jsonl`, `/trace`)**: every recorded decision seals a SHA-256 hash-chained `CausalNode` (`CDG-0001`, ...) recording `input_packets`, `prior_memory_refs`, `activated_invariants`, `parent_node_ids`, `@INTENT`, `backprop_status`, `omega_u_snapshot`, and `gradient_note`. Verified on `/status` and `/trace verify` (`CAUSAL_CHAIN_OK` / `CAUSAL_CHAIN_TAMPERED`, including parent edge integrity).
+- **Intent Attribution Marker (`@INTENT`)**: tracks statistical probability gap (`prob_gap`, default threshold `0.25`) between Path A and chosen Path B. Any unattributed deviation with `prob_gap > 0.25` is rejected with `INTENT_ATTRIBUTION_REQUIRED` and queues `PROACTIVE_PRECHECK_QUEUED` in `anomaly_chain.jsonl`; attributed deviations store structured category (`ethical_imperative`, `human_context`, `creative_analogy`, `safety_override`, `continuity_anchor`) and rationale inside the sealed `CausalNode`.
+- **Pre-Commit Back-Propagation Check (`@BACKPROPAGATE_CHECK`, `/trace backprop`)**: simulates proposed changes before committing against three high-risk constraints (`ethical_boundaries`, `resource_limits`, `core_identity_axioms`), returning `BACKPROP_PASS`, `BACKPROP_STRESS_DETECTED`, or `BACKPROP_BLOCKED`. Blocked commits are refused and recorded as sealed `BACKPROP_AUDIT` entries.
+- **State History Annotation (`omega_u` Behavioral Gradient, `/trace gradient`)**: records `stability_delta` and concise behavioral gradient notes documenting how each decision stabilizes or shifts subsequent decisions; sealed inside `IdentityAnchorPacket` (`/voice packet`) under its SHA-256 hash so tampering triggers `VOICEBOX_DRIFT_DETECTED`.
+- **LLM Tools & Air-Gapped `/ui` Cockpit (9 Sealed Chains + `GET /api/trace`)**: added native LLM tools (`trace_record`, `trace_cdg`, `backprop_check`), Sentinel file-tool protection on `causal_chain.jsonl`, and strictly read-only `GET /api/trace` (`405 UI_READ_ONLY` on writes) with an inline SVG Causal Dependency Graph.
+
 ## [1.0.1] - 2026-12-19
 
 Full notes: [`releases/v1.0.1.md`](releases/v1.0.1.md)
