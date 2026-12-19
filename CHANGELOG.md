@@ -3,6 +3,22 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [0.9.8] - 2026-12-19
+
+Full notes: [`releases/v0.9.8.md`](releases/v0.9.8.md)
+
+### Added
+- **G-Code & Vector Drawing Studio** (`/gcode`, alias `/cad`): generate, check, render and view CNC/laser toolpaths locally.
+- **Pure-Rust RS-274 / GRBL / Marlin parser** with a G2/G3 arc tessellator, `G20`/`G21`, `G90`/`G91`, spindle/laser `M3`/`M4`/`M5`, feedrate and comments; reports bounds, rapid and cut distances, moves, plunges and estimated time.
+- **Physical safety validator**: `GCODE_SAFE`, or line-numbered `GCODE_RAPID_PLUNGE_WARNING`, `GCODE_SPINDLE_OFF_CUT` and `GCODE_BOUNDS_EXCEEDED`; one-shot `--gcode-check <file>` flag.
+- **Six parametric generators** (`rect`, `circle`, `grid`, `polygon`, `bracket`, `spiral`) writing `.gcode` and `.svg` into the sandboxed `workspace/cad/` (`CAD_PATH_BLOCKED` on traversal).
+- **2D SVG toolpath renderer** with grid, rapid, cut and plunge layers.
+- **LLM tools** `generate_gcode(shape, name, params)` and `inspect_gcode(filename)`.
+- **Visual Cockpit toolpath viewer**: read-only `GET /api/cad` and a G-Code & Vector Drawing Studio panel with layer toggles and zoom, still loopback-only and read-only.
+
+### Verification
+- 98 / 98 symmetric automated tests passed (49 Linux + 49 Windows), including 16 new G-Code & Vector Drawing Studio tests and the full 82-test regression suite with 0 regressions.
+
 ## [0.9.7] - 2026-12-19
 
 Full notes: [`releases/v0.9.7.md`](releases/v0.9.7.md)
