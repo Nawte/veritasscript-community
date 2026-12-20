@@ -30,13 +30,35 @@ what a VeritasScript CI accepts as commons knowledge.
 | Path | What it is |
 | --- | --- |
 | `CHANGELOG.md` | Summary of all releases. |
-| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.7.md`; history back to `releases/v0.9.5.md`). |
+| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.8.md`; history back to `releases/v0.9.5.md`). |
 | `.github/ISSUE_TEMPLATE/` | Structured forms for bug reports, upgrade requests and dataset submissions. |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Checklist for dataset and documentation pull requests. |
 | `submissions/` | Intake folder for candidate dataset files (`.jsonl`). See `submissions/README.md`. |
 | `scripts/screen_submission.py` | The automated intake screener (Python standard library only). |
 | `.github/workflows/intake_gate.yml` | Runs the screener on every push and pull request. |
 | `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to contribute, how to report security problems, and licensing. |
+
+## VeritasScript v1.0.8 — Adaptive Goal Refinement Loop (`/goal` / `/optimize`)
+
+| Command | Purpose |
+| --- | --- |
+| `/goal [status]` / `/optimize [status]` | Show `goal_refinement_chain.jsonl` integrity (14th sealed chain), goals, bottlenecks, proposals, steward gate. |
+| `/goal list` | List registered operational goals. |
+| `/goal verify` / `/optimize verify` | Cryptographically verify `goal_refinement_chain.jsonl` (`GOAL_CHAIN_OK` / `GOAL_CHAIN_TAMPERED`). |
+| `/goal set <name> \| metric=<m> \| target=<v> \| direction=<lower_is_better\|higher_is_better> \| domain=<d>` | Register an operational goal. |
+| `/goal refine <goal_id> \| target=<v> \| note=<reason>` | Refine a goal target. |
+| `/goal metrics <component> \| latency_ms=<n> \| baseline_latency_ms=<n> \| pool_util_pct=<n>` | Record local runtime metrics; flags `BOTTLENECK_DETECTED` when latency spikes (>= 1.5x baseline) while pool utilization > 70%. |
+| `/optimize detect [component]` | List detected bottlenecks with provenance. |
+| `/optimize propose <bn_id> \| kind=<config\|allocation> \| param=<name> \| current=<v> \| proposed=<v>` | Create a tuning proposal only (`AWAITING_STEWARD_REVIEW`); never auto-applies. |
+| `/optimize approve <op_id> [--confirm]` | Human steward confirmation gate; without `--confirm` returns `STEWARD_CONFIRMATION_REQUIRED`. |
+| `/optimize reject <op_id> [reason]` | Steward rejects a pending proposal. |
+| `/optimize rollback <op_id> [reason]` | Restore the checkpointed baseline of an applied soft-fork tuning. |
+| `/optimize check <op_id> \| observed=<metric>` | Post-tuning check; auto-rollback on regression or ACS < 0.75. |
+| `/optimize list` / `/optimize inspect <op_id\|bn_id>` | List or inspect proposals and bottlenecks. |
+
+Any goal or optimization that would weaken foundational ethics, no intentional harm, or
+truth-seeking is refused with `IMMUTABLE_CONSTANT_PROTECTED`, even with `--confirm`.
+The read-only cockpit exposes `GET /api/goal` across 14 sealed chains.
 
 ## Verify a VeritasScript release
 
