@@ -3,6 +3,19 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.9] - 2026-12-19 — Formal Proof Verification Interface (`/prove`)
+
+- **15th Hash-Chained Ledger (`proof_chain.jsonl`)**: explicit `GENESIS` record, append, cryptographic verification (`/prove verify`), and tamper detection (`PROOF_CHAIN_OK` / `PROOF_CHAIN_TAMPERED`); a tampered ledger refuses further appends and is shown on `/status` as `proof_chain`.
+- **Formal Safety/Invariant Spec Language (`/prove spec define`, `/prove spec load`, `/prove spec show`)**: finite-state models with processes, memory spaces, resources (`units=<n>`), permissions, integer state variables, initial states, guarded transitions, invariants, and `never` safety properties; specs register as `spec-0001`, ... with a canonical SHA-256.
+- **Exhaustive Bounded State-Space Model Checking (`/prove check [--bound N] [--max-states N]`)**: deterministic breadth-first explicit-state exploration returning `PROVED` (with explored state count and bound) only when the reachable state space is fully explored within the bound, `COUNTEREXAMPLE_FOUND`, or `BOUNDED_INCONCLUSIVE` when the depth or state bound stops exploration (never falsely `PROVED`).
+- **Minimal Counterexample Traces (`/prove counterexample`)**: the exact shortest path from an initial state to the first violating state. Canonical example: proves Process X cannot write Memory Space Y when Resource Z is depleted (`builtin:canonical_safe`), or returns the minimal trace `acquire_Z` then `write_Y_unchecked` (`builtin:canonical_unsafe`).
+- **Malformed Spec Rejection**: unknown statements, undeclared variables, bad expressions, missing spec name, missing properties, and invalid bounds are rejected with `SPEC_MALFORMED` and a line number.
+- **Proof Provenance**: every run is sealed with spec hash, result, explored state count, bound, and trace hash; `/prove verify` cross-checks stored runs against the chain (`PROOF_PROVENANCE_OK`).
+- **Read-Only Bridges (`/prove goal <op_id>`)**: checks the invariant that no `/goal` tuning is applied without steward confirmation, without modifying goal state; status reports `/sense`, `/graph`, `/heal`, and `/axiom` chain health.
+- **Immutable Constant Guard**: specs and requests that would weaken `CORE_ETHICS`, `NO_INTENTIONAL_HARM`, or `TRUTH_SEEKING` are refused with `IMMUTABLE_CONSTANT_PROTECTED`.
+- **Native LLM Tools, Sentinel Guards & 15-Chain Air-Gapped Cockpit (`GET /api/prove`)**: adds `prove_status`, `prove_check`, and `prove_counterexample` tools; Sentinel protects `proof_chain.jsonl` and `proof_state.json`; upgrades `/ui` to **15 Sealed Chains** with read-only `GET /api/prove` + inline SVG panel (`405 UI_READ_ONLY` on non-GET).
+- **Symmetric Verification**: **548 / 548** tests passing (**274 / 274** Linux ELF + **274 / 274** Windows `.exe` under Wine; 0 regressions, 0 leaks).
+
 ## [1.0.8] - 2026-12-19 — Adaptive Goal Refinement Loop (`/goal` / `/optimize`)
 
 - **14th Hash-Chained Ledger (`goal_refinement_chain.jsonl`)**: explicit `GENESIS` record, append, cryptographic verification (`/goal verify`, `/optimize verify`), and tamper detection (`GOAL_CHAIN_OK` / `GOAL_CHAIN_TAMPERED`); a tampered ledger refuses further appends and is shown on `/status` as `goal_chain`.

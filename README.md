@@ -30,13 +30,45 @@ what a VeritasScript CI accepts as commons knowledge.
 | Path | What it is |
 | --- | --- |
 | `CHANGELOG.md` | Summary of all releases. |
-| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.8.md`; history back to `releases/v0.9.5.md`). |
+| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.9.md`; history back to `releases/v0.9.5.md`). |
 | `.github/ISSUE_TEMPLATE/` | Structured forms for bug reports, upgrade requests and dataset submissions. |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Checklist for dataset and documentation pull requests. |
 | `submissions/` | Intake folder for candidate dataset files (`.jsonl`). See `submissions/README.md`. |
 | `scripts/screen_submission.py` | The automated intake screener (Python standard library only). |
 | `.github/workflows/intake_gate.yml` | Runs the screener on every push and pull request. |
 | `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to contribute, how to report security problems, and licensing. |
+
+## VeritasScript v1.0.9 — Formal Proof Verification Interface (/prove)
+
+| Command | Purpose |
+| --- | --- |
+| /prove [status] | Show proof_chain.jsonl integrity (15th sealed chain), registered specs, proof runs, results, and /goal /sense /graph /heal /axiom bridge status. |
+| /prove list | List registered specs (spec-0001, ...) and proof runs (proof-0001, ...). |
+| /prove verify | Cryptographically verify proof_chain.jsonl (PROOF_CHAIN_OK / PROOF_CHAIN_TAMPERED) and cross-check sealed run provenance (PROOF_PROVENANCE_OK). |
+| /prove spec define <text> | Register an inline spec; separate statements with ; (e.g. spec demo; var a = 0; invariant i : a == 0). |
+| /prove spec load <src> | Register a spec from builtin:canonical_safe, builtin:canonical_unsafe, or a spec file. |
+| /prove spec show [spec_id] | Show a registered spec's canonical text and SHA-256. |
+| /prove check [spec_id\|name\|builtin] [--bound N] [--max-states N] | Bounded breadth-first model check. Returns PROVED (only when the reachable state space was fully explored within the bound), COUNTEREXAMPLE_FOUND with the minimal trace, or BOUNDED_INCONCLUSIVE. |
+| /prove counterexample [proof_id\|spec_id] | Show the exact minimal counterexample trace (shortest path from an initial state to the violating state). |
+| /prove goal <op_id> | Read-only invariant check of a /goal optimization proposal (no tuning is applied without steward confirmation). |
+
+Spec language (finite-state safety): spec <name>, bound <depth>, max_states <n>,
+process <P>, memory <M> (adds written_<M>), resource <R> units=<n>,
+permission <P> <read|write|execute> <target> (adds perm_<P>_<kind>_<target> = 1),
+var <v> = <int>, init <v>=<int>, ... (one initial state per init line),
+transition <t> [by <P>] : <guard> => <v> = <expr>, ..., invariant <name> : <expr>
+(must always hold), and property <name> : never <expr>. Expressions use integers,
++ - *, comparisons, && || ! (or and or not), and parentheses.
+
+Canonical example: /prove spec load builtin:canonical_safe then /prove check latest
+proves that Process X cannot write Memory Space Y when Resource Z is depleted.
+builtin:canonical_unsafe adds an unchecked write and returns the minimal trace
+INIT -> acquire_Z by X (Z=0) -> write_Y_unchecked by X (write_while_Z_depleted=1).
+Malformed specs are rejected with SPEC_MALFORMED and a line number; specs that would
+weaken foundational ethics, no intentional harm, or truth-seeking are refused with
+IMMUTABLE_CONSTANT_PROTECTED. Each run is sealed in proof_chain.jsonl with its spec
+hash, result, explored state count, bound, and trace hash.
+The read-only cockpit exposes GET /api/prove across 15 sealed chains.
 
 ## VeritasScript v1.0.8 — Adaptive Goal Refinement Loop (`/goal` / `/optimize`)
 
