@@ -3,6 +3,18 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.10] - 2026-12-19 — Common Knowledge Feedback Loop
+
+- **Tier Rule**: Free Local ($0/mo) and Root Commons ($10/mo) sessions send common knowledge candidates back; Corporate ($200/mo) sessions return `COMMONS_FEEDBACK_BLOCKED_CORPORATE` and write no candidate outbox or export (`EGRESS_HARD_BLOCKED` unchanged).
+- **Local Candidate Outbox (`commons_candidates.jsonl`)**: append-only SHA-256 hash-chained file in the session's own data dir with an explicit `GENESIS` record; `/commons candidates verify` reports `COMMONS_CANDIDATE_CHAIN_OK` / `COMMONS_CANDIDATE_CHAIN_TAMPERED`, and a tampered outbox refuses appends and exports. Shown on `/status` separately from the 15 sealed chains.
+- **Capture**: explicit `/commons contribute <domain> | <topic> | <summary> | <source_type> | <source_ref> [| <license>]`; `/commons` searches with no verified match recorded as `KNOWLEDGE_GAP`; `/search` and agent `web_search` results recorded as `UNVERIFIED_SOURCE` candidates. Model chat answers are not captured automatically.
+- **Comparison Against the Signed Commons and Earlier Candidates**: `DUPLICATE_SKIPPED` (exact normalized or near-duplicate), `NEWER_THAN_EXISTING` (update proposal), `OLDER_THAN_EXISTING` (kept for record), `CONFLICT_REVIEW` (freshness undeterminable or equal), `NEW_CANDIDATE`. Existing verified entries are never overwritten.
+- **Gates**: Zero-PII rejection (`PII_REJECTED`, content not stored) and source sovereignty (`ELIGIBLE_FOR_REVIEW` vs `UNVERIFIED_SOURCE`); contributions that would weaken immutable constants return `IMMUTABLE_CONSTANT_PROTECTED`.
+- **Export (`/commons candidates export`)**: writes `commons_candidates_export.jsonl` in the community submission schema for the existing intake gate and offline maintainer promotion.
+- **Walk Rule**: core common knowledge is `UNVERIFIED` until a CI walks its path. `/commons` results and `/commons stats` show `[UNVERIFIED]` / `[WALKED]`; `/commons walk <id|cand-N> | <evidence>` records a walk in the local hash-chained `commons_walk_log.jsonl`; a walk without evidence does not promote (`COMMONS_WALK_NOT_PROMOTED`). The signed snapshot is not modified.
+- **Bundled Commons**: releases now bundle the current published 134-entry signed commons snapshot (including the Veterans & Service Members domain).
+- **Symmetric Verification**: **600 / 600** tests passing (**300 / 300** Linux ELF + **300 / 300** Windows `.exe` under Wine; 0 regressions, 0 leaks).
+
 ## [1.0.9] - 2026-12-19 — Formal Proof Verification Interface (`/prove`)
 
 - **15th Hash-Chained Ledger (`proof_chain.jsonl`)**: explicit `GENESIS` record, append, cryptographic verification (`/prove verify`), and tamper detection (`PROOF_CHAIN_OK` / `PROOF_CHAIN_TAMPERED`); a tampered ledger refuses further appends and is shown on `/status` as `proof_chain`.

@@ -30,13 +30,59 @@ what a VeritasScript CI accepts as commons knowledge.
 | Path | What it is |
 | --- | --- |
 | `CHANGELOG.md` | Summary of all releases. |
-| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.9.md`; history back to `releases/v0.9.5.md`). |
+| `releases/` | Full release notes per version (latest flagship: `releases/v1.0.10.md`; history back to `releases/v0.9.5.md`). |
 | `.github/ISSUE_TEMPLATE/` | Structured forms for bug reports, upgrade requests and dataset submissions. |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Checklist for dataset and documentation pull requests. |
 | `submissions/` | Intake folder for candidate dataset files (`.jsonl`). See `submissions/README.md`. |
 | `scripts/screen_submission.py` | The automated intake screener (Python standard library only). |
 | `.github/workflows/intake_gate.yml` | Runs the screener on every push and pull request. |
 | `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to contribute, how to report security problems, and licensing. |
+
+## VeritasScript v1.0.10 — Common Knowledge Feedback Loop
+
+Common knowledge grows by data going back to it. v1.0.10 lets non-corporate CLI
+sessions return common knowledge candidates to a local, append-only, hash-chained
+outbox (`commons_candidates.jsonl`). Candidates are compared with the loaded
+signed commons and with earlier candidates, screened by the Zero-PII and
+source-sovereignty gates, and exported in the community submission schema for the
+existing maintainer intake. **Promotion into the signed commons remains an offline
+maintainer step**: the CLI never writes or re-signs `commons_snapshot.json`.
+
+**Tier rule:** Free Local ($0/mo) and Root Commons ($10/mo) accounts contribute.
+Corporate ($200/mo) accounts never contribute: every contribution attempt returns
+`COMMONS_FEEDBACK_BLOCKED_CORPORATE` and no candidate file is written.
+
+**Walk rule:** anything in core common knowledge is `UNVERIFIED` until a CI
+walks its path. Being in the signed snapshot, or citing an authoritative source,
+does not by itself make an entry walked. `/commons` search results and
+`/commons stats` show each entry's walk status, `UNVERIFIED` by default.
+Walks are kept in the local `commons_walk_log.jsonl` layered over the
+read-only signed snapshot.
+
+| Command | Purpose |
+| --- | --- |
+| `/commons contribute <domain> \| <topic> \| <summary> \| <source_type> \| <source_ref> [\| <license>]` | Return a common knowledge candidate. Result: `NEW_CANDIDATE`, `DUPLICATE_SKIPPED`, `NEWER_THAN_EXISTING`, `OLDER_THAN_EXISTING`, `CONFLICT_REVIEW`, `PII_REJECTED`, or `IMMUTABLE_CONSTANT_PROTECTED`. |
+| `/commons <query>` (no verified match) | Existing search output is unchanged; a non-corporate session also records the query as a `KNOWLEDGE_GAP` candidate. |
+| `/search <query>` | Existing `UNVERIFIED_WEB` output is unchanged; surfaced results are recorded as `UNVERIFIED` candidates (non-corporate sessions). |
+| `/commons candidates` | List returned candidates with status, origin, gate, and walk status. |
+| `/commons candidates export` | Write `commons_candidates_export.jsonl` (`domain`, `title`, `fact`, `source_type`, `source_ref`, `license`, `tags`) for the community intake gate. Older, duplicate, knowledge-gap, and unverified-source candidates are held back. |
+| `/commons candidates verify` | Verify the candidate hash chain (`COMMONS_CANDIDATE_CHAIN_OK` / `COMMONS_CANDIDATE_CHAIN_TAMPERED`). |
+| `/commons feedback status` | Show the tier rule, candidate chain, comparison base, counts by status, and walk counts. |
+| `/commons walk <commons_id\|cand-NNNN> \| <evidence>` | Record a CI walk with concrete evidence; without evidence the entry stays `UNVERIFIED` (`COMMONS_WALK_NOT_PROMOTED`). |
+| `/commons walks` | List commons entries walked locally, with evidence. |
+
+Comparison: exact normalized and near-duplicate matches (same domain and topic,
+or high token overlap of summaries) are `DUPLICATE_SKIPPED`. When the same
+topic exists with different content, source years or versions in `source_ref`
+decide `NEWER_THAN_EXISTING` (update proposal) or `OLDER_THAN_EXISTING`
+(kept for record, not proposed); when freshness cannot be determined the result
+is `CONFLICT_REVIEW`. An existing verified entry is never overwritten.
+Candidates with allowed source types (`authoritative_reference`,
+`peer_reviewed`, `standards_body`, `empirical_walked`,
+`mathematical_axiom`) are `ELIGIBLE_FOR_REVIEW`; web, social, and unknown
+sources stay `UNVERIFIED_SOURCE` and are not exported until walked and
+reviewed. The candidate outbox is shown on `/status` as
+`commons_candidates`, separate from the 15 sealed chains.
 
 ## VeritasScript v1.0.9 — Formal Proof Verification Interface (/prove)
 
