@@ -3,6 +3,15 @@
 All notable VeritasScript releases are listed here. Full notes for each
 release are in `releases/`.
 
+## [1.0.7] - 2026-12-19 — Multi-Modal Input Synthesis Module (`/sense`)
+
+- **13th Hash-Chained Ledger (`sensory_chain.jsonl`) & Multi-Modal Stream Ingestion (`/sense ingest`)**: normalizes three non-textual modalities—`telemetry` (`key=value` sensor frames with threshold alerts for `temp_c > 85`, `error_pct > 2.0`, `latency_ms > 500`, `cpu > 90`), `signal` (numeric waveform time-series with pure-Rust DFT dominant bin, spectral energy ratio, RMS, zero-crossing rate, and spike detection), and `visual` (structured `grid=RxC:...` and `boxes=label:state,...` descriptors with spatial density, hotspot coordinates, and structural checksum)—into SHA-256-sealed `ContextVector` records (`sv-0001`, ...). Enforces `INVALID_MODALITY_PAYLOAD` on malformed/NaN/Inf inputs and `IMMUTABLE_CONSTANT_PROTECTED` against ethics override smuggling.
+- **Cross-Modal Context Vector Synthesis (`/sense fuse`)**: fuses 2+ modality vectors into a sealed `FusedContextVector` (`fv-0001`, ...), computes cross-modal `coherence_score`, flags `MODALITY_CONFLICT_DETECTED` and queues `PROACTIVE_PRECHECK_QUEUED` in `anomaly_chain.jsonl` when modalities disagree, and automatically emits an Ephemeral Context Tag into `/graph`.
+- **Signal-to-Graph & Self-Heal Bridge (`/sense inspect`, `/sense list`, `/sense status`)**: automatically resolves relevant causal context via `/graph` whenever severity reaches `>= 0.70` and surfaces structured `SELF_HEAL_BRIDGE` hints for `/heal diagnose`.
+- **Grounding & Provenance Invariant (`/sense provenance`, `/sense verify`)**: retains `raw_payload_sha256`, `modality_schema_version` (`v1.0.7`), `source_id`, and deterministic `extraction_receipt` (`PROVENANCE_VERIFIED`); cryptographically verifies `sensory_chain.jsonl` (`SENSORY_CHAIN_OK` / `SENSORY_CHAIN_TAMPERED`).
+- **Native LLM Tools, Sentinel Guards & 13-Chain Air-Gapped Cockpit (`GET /api/sense`)**: adds `sense_status`, `sense_inspect`, and `sense_fuse` tools; protects `sensory_chain.jsonl` and `sensory_state.json` via Sentinel; upgrades `/ui` to **13 Sealed Chains** with read-only `GET /api/sense` + inline SVG Multi-Modal Signal & Coherence spectrum (`405 UI_READ_ONLY` on non-GET).
+- **Symmetric Verification**: **444 / 444** tests passing (**222 / 222** Linux ELF + **222 / 222** Windows `.exe` under Wine; 0 regressions, 0 leaks).
+
 ## [1.0.6] - 2026-12-19 — Contextual Memory Graph Integration (`/graph`)
 
 - **12th Hash-Chained Ledger (`context_graph_chain.jsonl`) & Ephemeral Context Tagging (`/graph tag`, `/graph tags`)**: records active `[SessionID, Domain, TimeWindow]` tags with linear time-decay weighting (`1.0` fresh down to `0.0` once `age_hours > window_hours`). Expired tags are automatically marked `CONTEXT_TAG_DECAYED` and excluded from active diagnostic queries so stale, unrelated errors never pollute failure diagnosis.
